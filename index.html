@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>智能房价预测</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-gradient-x {
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4
+             bg-gradient-to-br from-orange-400 via-pink-500 to-blue-600 animate-gradient-x">
+
+    <div class="w-full max-w-md bg-white/20 backdrop-blur-lg
+                rounded-2xl shadow-2xl p-8 space-y-6 border border-white/30">
+
+        <div class="text-center">
+            <h1 class="text-3xl font-bold text-white flex items-center justify-center gap-2 drop-shadow-lg">
+                <i class="fa-solid fa-brain"></i> 智能房价预测
+            </h1>
+            <p class="text-white/80 text-sm mt-1">基于机器学习 + 大模型分析</p>
+        </div>
+
+        <div class="space-y-4">
+            <input id="area" type="number" placeholder="面积 (㎡)"
+                   class="w-full p-3 bg-white/20 border border-white/30 rounded-lg
+                          text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50">
+            
+            <input id="age" type="number" placeholder="房龄 (年)"
+                   class="w-full p-3 bg-white/20 border border-white/30 rounded-lg
+                          text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50">
+        </div>
+
+        <button onclick="predict()"
+                class="w-full bg-white/30 text-white font-bold py-3 rounded-lg
+                       hover:bg-white/40 transition duration-300 shadow-lg border border-white/50">
+            <i class="fa-solid fa-bolt"></i> 开始预测
+        </button>
+
+        <!-- 结果区域 -->
+        <div id="result" class="mt-6 text-center hidden">
+            <p class="text-2xl font-bold text-white drop-shadow-lg">
+                预测房价：<span id="price"></span> 万元
+            </p>
+            <!-- 大模型解释容器 -->
+            <div class="mt-4 p-4 bg-black/20 rounded-lg text-left">
+                <p class="text-sm text-white/90 leading-relaxed" id="explain">
+                    <!-- JS 会在这里填入解释 -->
+                </p>
+            </div>
+        </div>
+
+        <!-- 错误提示 -->
+        <div id="error" class="mt-4 text-center text-red-200 hidden">
+            连接失败，请检查后端是否启动！
+        </div>
+    </div>
+
+    <script>
+        async function predict() {
+            const area = document.getElementById('area').value;
+            const age = document.getElementById('age').value;
+
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('error').classList.add('hidden');
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ area, age })
+                });
+
+                if (!response.ok) throw new Error("请求失败");
+
+                const data = await response.json();
+
+                document.getElementById('price').innerText = data.price;
+                document.getElementById('explain').innerText = data.explain || "（暂无解释）";
+                document.getElementById('result').classList.remove('hidden');
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('error').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
